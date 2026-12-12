@@ -20,6 +20,9 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 6px;
 .note{font-size:12px;line-height:1.7;color:var(--muted)}.signal{font-weight:800;font-size:18px}.signal.buy{color:var(--green)}.signal.sell{color:var(--red)}.signal.wait{color:var(--gold)}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 @media(min-width:600px){.metrics{grid-template-columns:repeat(4,1fr)}}
+
+.progrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.prostat{background:#0d1727;border:1px solid #263650;border-radius:13px;padding:11px;min-width:0}.prostat b{display:block;font-size:17px;margin-top:5px;overflow-wrap:anywhere}.sectiontag{font-size:11px;color:#8fa5c4;letter-spacing:.5px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fieldgrid label{font-size:12px;color:var(--muted);display:block}.fieldgrid input{width:100%;margin-top:6px;background:#0d1727;color:var(--txt);border:1px solid #344762;border-radius:10px;padding:11px;font-size:15px}.tradebtn{flex:1;background:#123e35;color:#9affd7}.tradebtn.sellbtn{background:#482632;color:#ffdce2}.logbox{max-height:180px;overflow:auto;font-size:12px;line-height:1.8}.logline{padding:5px 0;border-bottom:1px solid #263650;color:#b6c6dc}
+@media(min-width:600px){.progrid{grid-template-columns:repeat(4,1fr)}.fieldgrid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -39,6 +42,25 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
  </div>
  <div class="card"><h2>حركة البيتكوين الحقيقية</h2><div class="label" id="feedstatus">جارٍ الاتصال بالإنترنت ومصدر BTCUSD...</div><div class="label" id="updated">لم يصل تحديث بعد</div><div class="metrics" style="margin-top:9px"><div class="metric"><span class="label">آخر حركة سعر</span><b id="tickmove">--</b></div><div class="metric"><span class="label">عدد التحديثات المستلمة</span><b id="tickcount">0</b></div><div class="metric"><span class="label">عمر آخر تحديث</span><b id="tickage">--</b></div><div class="metric"><span class="label">وضع الرسم</span><b>Tick + M1</b></div></div><div class="label" style="margin-top:12px">حركة السعر مع كل تحديث يصل من المصدر</div><canvas id="tickchart" width="700" height="125"></canvas><div class="actions"><button class="secondary" id="reconnect" type="button">إعادة الاتصال الآن</button></div><canvas id="chart" width="700" height="230"></canvas></div>
  <div class="card">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>لوحة الحساب الاحترافية</h2><span class="pill">PAPER ACCOUNT</span></div>
+  <div class="progrid">
+   <div class="prostat"><span class="label">الرصيد Balance</span><b id="proBalance">$10.00</b></div>
+   <div class="prostat"><span class="label">حقوق الحساب Equity</span><b id="equity">$10.00</b></div>
+   <div class="prostat"><span class="label">الهامش المستخدم</span><b id="usedMargin">$0.00</b></div>
+   <div class="prostat"><span class="label">الهامش المتاح</span><b id="freeMargin">$10.00</b></div>
+   <div class="prostat"><span class="label">الربح المحقق</span><b id="realized">$0.00</b></div>
+   <div class="prostat"><span class="label">الربح العائم</span><b id="floating">$0.00</b></div>
+   <div class="prostat"><span class="label">نسبة نجاح الصفقات</span><b id="winrate">0%</b></div>
+   <div class="prostat"><span class="label">الصفقات المفتوحة</span><b id="positionsCount">0</b></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between;align-items:center"><h2>تنفيذ الأوامر التجريبية</h2><span class="sectiontag">MANUAL PAPER ORDERS</span></div>
+  <div class="label">فتح صفقة افتراضية على سعر السوق الحالي مع وقف خسارة وهدف.</div>
+  <div class="actions"><button class="tradebtn" id="manualBuy" type="button">شراء BTC</button><button class="tradebtn sellbtn" id="manualSell" type="button">بيع BTC</button></div>
+  <div class="note" id="orderNotice">الأوامر هنا محاكاة داخل التطبيق فقط.</div>
+ </div>
+ <div class="card">
   <h2>إعدادات الاستراتيجية</h2>
   <div class="metrics">
    <div class="metric"><span class="label">EMA</span><b>9 / 21</b></div>
@@ -50,6 +72,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
    <div class="metric"><span class="label">وقف الخسارة</span><b>1.5 × ATR</b></div>
    <div class="metric"><span class="label">هدف الربح</span><b>1.5R</b></div>
   </div>
+
+  <div style="height:1px;background:#263650;margin:14px 0"></div>
+  <h2>إدارة المخاطر القابلة للتعديل</h2>
+  <div class="fieldgrid">
+   <label>المخاطرة لكل صفقة %<input id="riskInput" type="number" min="0.1" max="3" step="0.1" value="0.5"></label>
+   <label>الحد الأقصى للصفقات<input id="maxPosInput" type="number" min="1" max="10" step="1" value="5"></label>
+   <label>وقف الخسارة ATR<input id="atrInput" type="number" min="0.5" max="5" step="0.1" value="1.5"></label>
+   <label>العائد إلى المخاطرة<input id="rrInput" type="number" min="0.5" max="5" step="0.1" value="1.5"></label>
+  </div>
+  <div class="note">تُطبّق الإعدادات على الصفقات الجديدة فقط. لا توجد رافعة مالية أو أموال حقيقية.</div>
  </div>
  <div class="card">
   <h2>الصفقات المفتوحة <span class="label" id="openCount">0 / 5</span></h2>
@@ -59,6 +91,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
  <div class="card"><h2>سجل الصفقات التجريبية</h2>
   <table><thead><tr><th>الاتجاه</th><th>الدخول</th><th>الخروج</th><th>النتيجة</th></tr></thead><tbody id="history"><tr><td colspan="4" class="label">لا توجد صفقات بعد</td></tr></tbody></table>
  </div>
+
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>مراقبة الروبوت وسجل الأحداث</h2><span class="sectiontag">BOT JOURNAL</span></div><div class="logbox" id="botLog"><div class="logline">تم تحميل واجهة المحاكي.</div></div></div>
  <div class="card"><h2>تنبيه مهم</h2><div class="note">هذا محاكي تعليمي يستقبل سعر BTC/USD عبر بث BiQuote SignalR من تغذية MT5، مع طلب REST احتياطي كل 5 ثوانٍ فقط عند تعذر البث. عند فتح الملف محلياً قد تمنع بعض المتصفحات التفاوض أو طلبات الشبكة؛ يُفضّل نشره عبر HTTPS (مثل GitHub Pages). سرعة وصول التحديث مرتبطة بسرعة نشر مزود البيانات وحالة السوق والإنترنت، وليست مضمونة كل جزء من الثانية. الأسعار والشموع تتكون من التحديثات الحقيقية التي تصل أثناء تشغيل الصفحة، لذلك لا تتوفر شموع تاريخية قبل فتحها. الصفقات افتراضية بالكامل ولا يتصل التطبيق بحساب تداول أو ينفذ أوامر حقيقية. قد يختلف سعر المصدر عن سعر وسيطك، وقد يتوقف التحديث أثناء إغلاق السوق أو انقطاع الإنترنت.</div></div>
  <footer>My BTC AI · Prototype 1.0 · BiQuote MT5 live stream · WebSocket direct · Multi-position paper trading</footer>
 </div>
@@ -70,8 +104,12 @@ const SYMBOL='BTCUSD';
 const API='https://biquote.io/api';
 const HUB='https://biquote.io/hubs/tick';
 let running=false,timer=null,watchdog=null,hub=null,retryTimer=null,lastRecoveryAttemptMs=0,price=null,balance=10,startBalance=10,positions=[],history=[],prices=[],candles=[],ticks=[],tickCount=0,lastCandleKey=null,lastEntryCandle=null,halt=false,lastPublish=0,marketReady=false,lastReceiptMs=0,streamActive=false,connecting=false;
-const MAX_POSITIONS=5, STALE_SECONDS=20;
+const STALE_SECONDS=20;
 const fmt=x=>'$'+Number(x).toFixed(2);
+const maxPositions=()=>Math.max(1,Math.min(10,Number($('maxPosInput')?.value)||5));
+function logEvent(msg){const box=$('botLog');if(!box)return;const row=document.createElement('div');row.className='logline';row.textContent=new Date().toLocaleTimeString('ar')+' · '+msg;box.prepend(row);while(box.children.length>35)box.lastChild.remove();}
+function openPaperPosition(type){if(!marketReady||price===null){$('orderNotice').textContent='لا يمكن فتح أمر قبل وصول سعر حديث.';return false;}if(positions.length>=maxPositions()){$('orderNotice').textContent='وصلت إلى الحد الأقصى للصفقات المفتوحة.';return false;}const a=atr(),mult=Math.max(.5,Math.min(5,Number($('atrInput')?.value)||1.5)),rr=Math.max(.5,Math.min(5,Number($('rrInput')?.value)||1.5)),risk=Math.max(.1,Math.min(3,Number($('riskInput')?.value)||.5))/100,dist=Math.max(a*mult,price*.0002),units=Math.min(.08,balance*risk/dist);if(!Number.isFinite(units)||units<=0){$('orderNotice').textContent='حجم الصفقة غير صالح.';return false;}const buy=type==='BUY';positions.push({type,entry:price,sl:price+(buy?-dist:dist),tp:price+(buy?dist*rr:-dist*rr),units,openedAt:Date.now()/1000,manual:true});$('orderNotice').textContent='تم فتح '+(buy?'شراء':'بيع')+' افتراضي عند '+fmt(price);logEvent('فتح صفقة '+(buy?'شراء':'بيع')+' تجريبية عند '+fmt(price));update();return true;}
+
 function ema(arr,n){if(arr.length<n)return null;let k=2/(n+1),v=arr[arr.length-n];for(let i=arr.length-n+1;i<arr.length;i++)v=arr[i]*k+v*(1-k);return v}
 function rsi(arr,n=14){if(arr.length<n+1)return 50;let up=0,dn=0;for(let i=arr.length-n;i<arr.length;i++){let d=arr[i]-arr[i-1];if(d>0)up+=d;else dn-=d}if(dn===0)return 100;return 100-100/(1+(up/n)/(dn/n))}
 function atr(){if(candles.length<15)return 0;let s=0;for(let i=Math.max(1,candles.length-14);i<candles.length;i++){let c=candles[i],p=candles[i-1];s+=Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close))}return s/14}
@@ -141,19 +179,24 @@ async function fetchPrice(){if(!navigator.onLine)return;try{const r=await fetch(
 function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263650';for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}let a=candles.slice(-55);if(!a.length){ctx.fillStyle='#9db0ca';ctx.fillText('بانتظار أول تحديث حقيقي...',220,115);return}let min=Math.min(...a.map(x=>x.low)),max=Math.max(...a.map(x=>x.high)),range=max-min||Math.max(price*.0001,.01),pad=12;const y=v=>h-pad-(v-min)/range*(h-2*pad),step=w/a.length,cw=Math.max(3,step*.58);a.forEach((b,i)=>{let x=i*step+step/2,up=b.close>=b.open;ctx.strokeStyle=up?'#37d69a':'#ff6d7a';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(b.high));ctx.lineTo(x,y(b.low));ctx.stroke();let top=y(Math.max(b.open,b.close)),bottom=y(Math.min(b.open,b.close));ctx.fillRect(x-cw/2,top,cw,Math.max(1,bottom-top));});ctx.fillStyle='#9db0ca';ctx.font='12px sans-serif';ctx.fillText('$'+max.toFixed(2),8,14);ctx.fillText('$'+min.toFixed(2),8,h-5)}
 function drawTicks(){const c=$('tickchart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263650';ctx.lineWidth=1;for(let i=1;i<4;i++){let y=i*h/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}const a=ticks.slice(-100);if(a.length<2){ctx.fillStyle='#9db0ca';ctx.font='13px sans-serif';ctx.fillText('بانتظار تحديثات السعر المتتابعة...',12,65);return}const vals=a.map(x=>x.p),min=Math.min(...vals),max=Math.max(...vals),range=max-min||Math.max(Math.abs(max)*0.00001,.01),pad=10;const y=v=>h-pad-(v-min)/range*(h-2*pad);ctx.beginPath();ctx.strokeStyle='#f5c451';ctx.lineWidth=2; a.forEach((q,i)=>{const x=i*(w/(a.length-1));if(i===0)ctx.moveTo(x,y(q.p));else ctx.lineTo(x,y(q.p));});ctx.stroke();ctx.fillStyle='#9db0ca';ctx.font='11px sans-serif';ctx.fillText('$'+max.toFixed(2),8,12);ctx.fillText('$'+min.toFixed(2),8,h-3)}
 function update(){let pnl=balance-startBalance;let floating=positions.reduce((sum,pos)=>sum+(pos.type==='BUY'?price-pos.entry:pos.entry-price)*pos.units,0);$('balance').textContent=fmt(balance);$('pnl').textContent=(pnl+floating>=0?'+':'')+fmt(pnl+floating);$('pnl').className=pnl+floating>=0?'green':'red';$('price').textContent=price===null?'--':fmt(price);$('trades').textContent=history.length+positions.length;$('runstate').textContent=running?'تداول افتراضي آلي':'متوقف';$('openCount').textContent=positions.length+' / '+MAX_POSITIONS;$('openPositions').innerHTML=positions.length?positions.map((pos,i)=>{let fl=(pos.type==='BUY'?price-pos.entry:pos.entry-price)*pos.units;return `<tr><td class="${pos.type==='BUY'?'green':'red'}">${pos.type==='BUY'?'شراء':'بيع'} #${i+1}</td><td>${fmt(pos.entry)}</td><td>${fmt(price)}</td><td>${fmt(pos.sl)}</td><td>${fmt(pos.tp)}</td><td class="${fl>=0?'green':'red'}">${fl>=0?'+':''}${fmt(fl)}</td></tr>`}).join(''):'<tr><td colspan="6" class="label">لا توجد صفقات مفتوحة</td></tr>';}
-function closePosition(index,exit,reason){let pos=positions[index];if(!pos)return;let raw=(pos.type==='BUY'?exit-pos.entry:pos.entry-exit)*pos.units;balance+=raw;history.unshift({type:pos.type,entry:pos.entry,exit,pnl:raw,reason});history=history.slice(0,30);positions.splice(index,1);renderHistory()}
+ const realized=balance-startBalance,eq=balance+floating,used=positions.reduce((s,p)=>s+p.entry*p.units*.01,0),wins=history.filter(t=>t.pnl>0).length;
+ $('proBalance').textContent=fmt(balance);$('equity').textContent=fmt(eq);$('usedMargin').textContent=fmt(used);$('freeMargin').textContent=fmt(Math.max(0,eq-used));$('realized').textContent=(realized>=0?'+':'')+fmt(realized);$('floating').textContent=(floating>=0?'+':'')+fmt(floating);$('winrate').textContent=history.length?Math.round(wins/history.length*100)+'%':'0%';$('positionsCount').textContent=String(positions.length);
+function closePosition(index,exit,reason){let pos=positions[index];if(!pos)return;let raw=(pos.type==='BUY'?exit-pos.entry:pos.entry-exit)*pos.units;balance+=raw;history.unshift({type:pos.type,entry:pos.entry,exit,pnl:raw,reason});logEvent('إغلاق '+(pos.type==='BUY'?'شراء':'بيع')+' بسبب '+(reason==='SL'?'وقف الخسارة':'جني الربح')+' · '+(raw>=0?'+':'')+fmt(raw));history=history.slice(0,30);positions.splice(index,1);renderHistory()}
 function managePositions(){if(price===null)return;for(let i=positions.length-1;i>=0;i--){let p=positions[i];if((p.type==='BUY'&&price<=p.sl)||(p.type==='SELL'&&price>=p.sl))closePosition(i,price,'SL');else if((p.type==='BUY'&&price>=p.tp)||(p.type==='SELL'&&price<=p.tp))closePosition(i,price,'TP')}if(balance<=startBalance*.98){halt=true;running=false;setFeed('توقف تلقائي: تم بلوغ حد الخسارة الافتراضي',false)}}
 function renderHistory(){$('history').innerHTML=history.length?history.map(t=>`<tr><td class="${t.type==='BUY'?'green':'red'}">${t.type==='BUY'?'شراء':'بيع'}</td><td>${fmt(t.entry)}</td><td>${fmt(t.exit)}</td><td class="${t.pnl>=0?'green':'red'}">${t.pnl>=0?'+':''}${fmt(t.pnl)}</td></tr>`).join(''):'<tr><td colspan="4" class="label">لا توجد صفقات بعد</td></tr>'}
 function tradeLogic(){if(!marketReady||price===null||halt)return;let a=atr(),e20=ema(prices,9),e50=ema(prices,21),r=rsi(prices),m=macd(),sig='انتظار',cls='wait';if(e20&&e50&&e20>e50&&r>52&&m>0){sig='شراء';cls='buy'}else if(e20&&e50&&e20<e50&&r<48&&m<0){sig='بيع';cls='sell'}$('signal').textContent=sig;$('signal').className='signal '+cls;
  // Add one independent position per new 1-minute candle while the same directional signal remains valid.
- const candleKey=Math.floor(lastPublish/60);if(positions.length<MAX_POSITIONS&&candles.length>=27&&a>0&&sig!=='انتظار'&&lastEntryCandle!==candleKey){let riskMoney=balance*.005,dist=a*1.5,units=Math.min(.08,riskMoney/dist);if(units>.0001){let buy=sig==='شراء';positions.push({type:buy?'BUY':'SELL',entry:price,sl:price+(buy?-dist:dist),tp:price+(buy?dist*1.5:-dist*1.5),units,openedAt:lastPublish});lastEntryCandle=candleKey;}}
+ const candleKey=Math.floor(lastPublish/60);if(positions.length<maxPositions()&&candles.length>=27&&a>0&&sig!=='انتظار'&&lastEntryCandle!==candleKey){let riskMoney=balance*(Math.max(.1,Math.min(3,Number($('riskInput')?.value)||.5))/100),dist=a*Math.max(.5,Math.min(5,Number($('atrInput')?.value)||1.5)),units=Math.min(.08,riskMoney/dist);if(units>.0001){let buy=sig==='شراء';positions.push({type:buy?'BUY':'SELL',entry:price,sl:price+(buy?-dist:dist),tp:price+(buy?dist*Math.max(.5,Math.min(5,Number($('rrInput')?.value)||1.5)):-dist*Math.max(.5,Math.min(5,Number($('rrInput')?.value)||1.5))),units,openedAt:lastPublish});lastEntryCandle=candleKey;}}
  update()}
-$('start').onclick=()=>{if(running)return;if(!marketReady){setFeed('لا يمكن التشغيل قبل وصول سعر بيتكوين حديث',false);return}running=true;update();tradeLogic()};
-$('pause').onclick=()=>{running=false;update()};
+$('manualBuy').onclick=()=>openPaperPosition('BUY');$('manualSell').onclick=()=>openPaperPosition('SELL');
+$('riskInput').onchange=()=>logEvent('تعديل نسبة المخاطرة إلى '+$('riskInput').value+'%');$('maxPosInput').onchange=()=>{logEvent('تعديل الحد الأقصى للصفقات إلى '+maxPositions());update();};
+$('atrInput').onchange=()=>logEvent('تعديل وقف الخسارة ATR إلى '+$('atrInput').value);$('rrInput').onchange=()=>logEvent('تعديل العائد إلى المخاطرة إلى '+$('rrInput').value);
+$('start').onclick=()=>{if(running)return;if(!marketReady){setFeed('لا يمكن التشغيل قبل وصول سعر بيتكوين حديث',false);return}running=true;logEvent('تشغيل الاستراتيجية الآلية');update();tradeLogic()};
+$('pause').onclick=()=>{running=false;logEvent('إيقاف التداول الآلي');update()};
 $('reconnect').onclick=()=>{setFeed('جارٍ إعادة فتح بث BiQuote...',false);if(hub)hub.stop().catch(()=>{});streamActive=false;connecting=false;clearInterval(timer);timer=null;connectStream()};
 window.addEventListener('online',()=>{setFeed('عاد الإنترنت. جارٍ فتح بث BiQuote...',false);connectStream()});
 window.addEventListener('offline',()=>{marketReady=false;running=false;streamActive=false;setFeed('انقطع اتصال الإنترنت. التداول الافتراضي متوقف.',false);});
-$('reset').onclick=()=>{running=false;balance=10;startBalance=10;positions=[];history=[];halt=false;lastEntryCandle=null;renderHistory();update();};
+$('reset').onclick=()=>{running=false;balance=10;startBalance=10;positions=[];history=[];halt=false;lastEntryCandle=null;renderHistory();logEvent('إعادة ضبط الحساب التجريبي');update();};
 setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;$('updated').textContent='السعر متأخر '+Math.floor(age)+' ثانية · حالة اتصال الخادم منفصلة عن تحديث السعر.';if(streamActive){setFeed('اتصال الخادم قائم لكن تحديثات BTCUSD متأخرة · جارٍ إعادة الاشتراك',false);if(age>25&&hub&&hub.state===signalR.HubConnectionState.Connected&&Date.now()-lastRecoveryAttemptMs>15000){lastRecoveryAttemptMs=Date.now();requestLatestFromHub().then(ok=>{if(!ok&&Date.now()-lastReceiptMs>45000){setFeed('لا تصل تحديثات من الخادم · إعادة فتح الاتصال',false);streamActive=false;hub.stop().catch(()=>{});hub=null;connecting=false;scheduleReconnect();}});}}}}},1000);
 })();
 </script>
