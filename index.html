@@ -89,7 +89,7 @@ function addLivePrice(p,publish,source='BiQuote MT5 SignalR'){
  if(lastCandleKey!==key){candles.push({time:key,open:p,high:p,low:p,close:p});lastCandleKey=key;}
  else{let c=candles[candles.length-1];c.high=Math.max(c.high,p);c.low=Math.min(c.low,p);c.close=p;}
  if(candles.length>300)candles.shift();prices=candles.map(c=>c.close).slice(-150);
- setFeed('بث حي متصل · '+source,true);$('updated').textContent='آخر تحديث: '+new Date(publish*1000).toLocaleTimeString('ar')+' · '+(streamActive?'SignalR مباشر':'اتصال احتياطي REST');
+ $('updated').textContent='آخر تحديث: '+new Date(publish*1000).toLocaleTimeString('ar')+' · '+(streamActive?'SignalR مباشر':'اتصال احتياطي REST');
  draw();drawTicks();managePositions();if(running&&marketReady)tradeLogic();update();
 }
 async function loadCandles(){
@@ -120,7 +120,8 @@ async function connectStream(){
  connecting=true;setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);
  try{
   hub=new signalR.HubConnectionBuilder().withUrl(HUB).withAutomaticReconnect([0,2000,5000,10000,20000]).build();hub.on('ReceiveTick',handleTick);
-  hub.onreconnected(async()=>{streamActive=true;await hub.invoke('Subscribe',[SYMBOL]);await loadCandles();setFeed('بث BiQuote MT5 عاد بعد إعادة الاتصال',true);});
+  hub.onreconnecting(()=>{streamActive=false;marketReady=false;running=false;setFeed('الاتصال يعيد المحاولة · ننتظر عودة البث',false);});
+  hub.onreconnected(async()=>{connecting=false;await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;await loadCandles();setFeed('اتصل الخادم مجدداً · ننتظر أول تحديث سعر',true);});
   hub.onclose(()=>{streamActive=false;connecting=false;setFeed('انقطع البث · محاولة إعادة الاتصال تلقائياً',false);scheduleReconnect();});
   await hub.start();await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;connecting=false;clearInterval(timer);timer=null;setFeed('بث BiQuote MT5 مباشر · XAUUSD',true);await loadCandles();
   try{const r=await fetch(API+'/'+SYMBOL,{cache:'no-store'});if(r.ok)handleTick(await r.json(),true,'BiQuote REST');}catch(e){}
@@ -145,7 +146,7 @@ $('reconnect').onclick=()=>{setFeed('جارٍ إعادة فتح بث BiQuote...'
 window.addEventListener('online',()=>{setFeed('عاد الإنترنت. جارٍ فتح بث BiQuote...',false);connectStream()});
 window.addEventListener('offline',()=>{marketReady=false;running=false;streamActive=false;setFeed('انقطع اتصال الإنترنت. التداول الافتراضي متوقف.',false);});
 $('reset').onclick=()=>{running=false;balance=10;startBalance=10;positions=[];history=[];halt=false;lastEntryCandle=null;renderHistory();update();};
-setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;setFeed('تحديث السعر متوقف أو قديم · التداول متوقف للحماية',false);$('updated').textContent='آخر تحديث منذ '+Math.floor(age)+' ثانية. ننتظر بثاً جديداً.';}}},1000);
+setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;$('updated').textContent='السعر متأخر '+Math.floor(age)+' ثانية · حالة اتصال الخادم منفصلة عن تحديث السعر.';}}},1000);
 })();
 </script>
 </body></html>
