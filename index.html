@@ -114,6 +114,14 @@ function handleTick(raw,allowMissingSymbol=false,source='BiQuote'){
  }
  addLivePrice(p,ts,source);
 }
+async function requestLatestFromHub(){
+ if(!hub||hub.state!==signalR.HubConnectionState.Connected)return false;
+ try{
+  const tick=await hub.invoke('GetLatestTick',SYMBOL);
+  if(tick)handleTick(tick,true,'BiQuote SignalR latest');
+  return !!tick;
+ }catch(e){setFeed('تعذر طلب آخر سعر من الخادم: '+(e.message||String(e)),false);return false;}
+}
 async function connectStream(){
  if(connecting||streamActive)return;if(!navigator.onLine){setFeed('لا يوجد اتصال بالإنترنت',false);return;}
  if(!window.signalR){setFeed('تعذر تحميل مكتبة SignalR · استخدام السعر الاحتياطي',false);startFallback();return;}
@@ -121,10 +129,10 @@ async function connectStream(){
  try{
   if(hub && hub.state!==signalR.HubConnectionState.Disconnected){setFeed('اتصال البث قيد العمل بالفعل',false);connecting=false;return;}if(hub){try{await hub.stop();}catch(e){}hub=null;}hub=new signalR.HubConnectionBuilder().withUrl(HUB).withAutomaticReconnect().configureLogging(signalR.LogLevel.Warning).build();hub.serverTimeoutInMilliseconds=60000;hub.keepAliveIntervalInMilliseconds=15000;hub.on('ReceiveTick',handleTick);
   hub.onreconnecting(()=>{streamActive=false;marketReady=false;running=false;setFeed('الاتصال يعيد المحاولة · ننتظر عودة البث',false);});
-  hub.onreconnected(async()=>{connecting=false;try{await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;setFeed('عاد اتصال الخادم · ننتظر تحديث البيتكوين التالي',true);await loadCandles();}catch(e){streamActive=false;setFeed('عاد الاتصال لكن الاشتراك فشل: '+(e.message||String(e)),false);scheduleReconnect();}});
+  hub.onreconnected(async()=>{connecting=false;try{await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;clearInterval(timer);timer=null;setFeed('عاد اتصال الخادم · تم تجديد اشتراك BTCUSD',true);await requestLatestFromHub();await loadCandles();}catch(e){streamActive=false;setFeed('عاد الاتصال لكن الاشتراك فشل: '+(e.message||String(e)),false);scheduleReconnect();}});
   hub.onclose(()=>{streamActive=false;connecting=false;setFeed('انقطع البث · محاولة إعادة الاتصال تلقائياً',false);scheduleReconnect();});
-  await hub.start();await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;connecting=false;clearInterval(timer);timer=null;setFeed('اتصال SignalR قائم · ننتظر أول تحديث BTCUSD',true);await loadCandles();
-  try{const r=await fetch(API+'/'+SYMBOL,{cache:'no-store'});if(r.ok)handleTick(await r.json(),true,'BiQuote REST');}catch(e){}
+  await hub.start();await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;connecting=false;clearInterval(timer);timer=null;setFeed('اتصال SignalR قائم · تم الاشتراك في BTCUSD',true);await requestLatestFromHub();await loadCandles();
+  if(!marketReady){try{const r=await fetch(API+'/'+SYMBOL+'?allowStale=false',{cache:'no-store'});if(r.ok)handleTick(await r.json(),true,'BiQuote REST احتياطي');}catch(e){}}
  }catch(e){connecting=false;streamActive=false;setFeed('تعذر فتح بث SignalR: '+(e.message||String(e))+' · تجربة السعر الاحتياطي',false);startFallback();scheduleReconnect();}
 }
 function scheduleReconnect(){if(retryTimer)return;retryTimer=setTimeout(()=>{retryTimer=null;connectStream();},5000)}
@@ -146,7 +154,7 @@ $('reconnect').onclick=()=>{setFeed('جارٍ إعادة فتح بث BiQuote...'
 window.addEventListener('online',()=>{setFeed('عاد الإنترنت. جارٍ فتح بث BiQuote...',false);connectStream()});
 window.addEventListener('offline',()=>{marketReady=false;running=false;streamActive=false;setFeed('انقطع اتصال الإنترنت. التداول الافتراضي متوقف.',false);});
 $('reset').onclick=()=>{running=false;balance=10;startBalance=10;positions=[];history=[];halt=false;lastEntryCandle=null;renderHistory();update();};
-setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;$('updated').textContent='السعر متأخر '+Math.floor(age)+' ثانية · حالة اتصال الخادم منفصلة عن تحديث السعر.';if(streamActive){setFeed('اتصال الخادم قائم لكن تحديثات BTCUSD متأخرة · جارٍ إعادة الاشتراك',false);if(age>30&&hub&&hub.state===signalR.HubConnectionState.Connected&&Date.now()-lastRecoveryAttemptMs>60000){lastRecoveryAttemptMs=Date.now();hub.invoke('Subscribe',[SYMBOL]).then(()=>setFeed('تم تجديد الاشتراك · ننتظر تحديث البيتكوين',true)).catch(e=>{setFeed('فشل تجديد الاشتراك: '+(e.message||String(e)),false);streamActive=false;hub.stop().catch(()=>{});hub=null;connecting=false;scheduleReconnect();});}}}}},1000);
+setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;$('updated').textContent='السعر متأخر '+Math.floor(age)+' ثانية · حالة اتصال الخادم منفصلة عن تحديث السعر.';if(streamActive){setFeed('اتصال الخادم قائم لكن تحديثات BTCUSD متأخرة · جارٍ إعادة الاشتراك',false);if(age>25&&hub&&hub.state===signalR.HubConnectionState.Connected&&Date.now()-lastRecoveryAttemptMs>15000){lastRecoveryAttemptMs=Date.now();requestLatestFromHub().then(ok=>{if(!ok&&Date.now()-lastReceiptMs>45000){setFeed('لا تصل تحديثات من الخادم · إعادة فتح الاتصال',false);streamActive=false;hub.stop().catch(()=>{});hub=null;connecting=false;scheduleReconnect();}});}}}}},1000);
 })();
 </script>
 </body></html>
