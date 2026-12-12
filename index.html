@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#101827">
-<title>My Gold AI | محاكي تداول الذهب</title>
+<title>My BTC AI | محاكي تداول البيتكوين</title>
 <style>
 :root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#263650;--txt:#eef4ff;--muted:#9db0ca;--gold:#f5c451;--green:#37d69a;--red:#ff6d7a;--blue:#6ea8ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -37,7 +37,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
   </div>
   <div class="actions"><button class="primary" id="start">تشغيل المحاكي</button><button class="secondary" id="pause">إيقاف</button><button class="danger" id="reset">إعادة ضبط</button></div>
  </div>
- <div class="card"><h2>حركة الذهب الحقيقية</h2><div class="label" id="feedstatus">جارٍ الاتصال بالإنترنت ومصدر الذهب...</div><div class="label" id="updated">لم يصل تحديث بعد</div><div class="metrics" style="margin-top:9px"><div class="metric"><span class="label">آخر حركة سعر</span><b id="tickmove">--</b></div><div class="metric"><span class="label">عدد التحديثات المستلمة</span><b id="tickcount">0</b></div><div class="metric"><span class="label">عمر آخر تحديث</span><b id="tickage">--</b></div><div class="metric"><span class="label">وضع الرسم</span><b>Tick + M1</b></div></div><div class="label" style="margin-top:12px">حركة السعر مع كل تحديث يصل من المصدر</div><canvas id="tickchart" width="700" height="125"></canvas><div class="actions"><button class="secondary" id="reconnect" type="button">إعادة الاتصال الآن</button></div><canvas id="chart" width="700" height="230"></canvas></div>
+ <div class="card"><h2>حركة البيتكوين الحقيقية</h2><div class="label" id="feedstatus">جارٍ الاتصال بالإنترنت ومصدر BTCUSD...</div><div class="label" id="updated">لم يصل تحديث بعد</div><div class="metrics" style="margin-top:9px"><div class="metric"><span class="label">آخر حركة سعر</span><b id="tickmove">--</b></div><div class="metric"><span class="label">عدد التحديثات المستلمة</span><b id="tickcount">0</b></div><div class="metric"><span class="label">عمر آخر تحديث</span><b id="tickage">--</b></div><div class="metric"><span class="label">وضع الرسم</span><b>Tick + M1</b></div></div><div class="label" style="margin-top:12px">حركة السعر مع كل تحديث يصل من المصدر</div><canvas id="tickchart" width="700" height="125"></canvas><div class="actions"><button class="secondary" id="reconnect" type="button">إعادة الاتصال الآن</button></div><canvas id="chart" width="700" height="230"></canvas></div>
  <div class="card">
   <h2>إعدادات الاستراتيجية</h2>
   <div class="metrics">
@@ -60,7 +60,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
   <table><thead><tr><th>الاتجاه</th><th>الدخول</th><th>الخروج</th><th>النتيجة</th></tr></thead><tbody id="history"><tr><td colspan="4" class="label">لا توجد صفقات بعد</td></tr></tbody></table>
  </div>
  <div class="card"><h2>تنبيه مهم</h2><div class="note">هذا محاكي تعليمي يستقبل سعر BTC/USD عبر بث BiQuote SignalR من تغذية MT5، مع طلب REST احتياطي كل 5 ثوانٍ فقط عند تعذر البث. عند فتح الملف محلياً قد تمنع بعض المتصفحات التفاوض أو طلبات الشبكة؛ يُفضّل نشره عبر HTTPS (مثل GitHub Pages). سرعة وصول التحديث مرتبطة بسرعة نشر مزود البيانات وحالة السوق والإنترنت، وليست مضمونة كل جزء من الثانية. الأسعار والشموع تتكون من التحديثات الحقيقية التي تصل أثناء تشغيل الصفحة، لذلك لا تتوفر شموع تاريخية قبل فتحها. الصفقات افتراضية بالكامل ولا يتصل التطبيق بحساب تداول أو ينفذ أوامر حقيقية. قد يختلف سعر المصدر عن سعر وسيطك، وقد يتوقف التحديث أثناء إغلاق السوق أو انقطاع الإنترنت.</div></div>
- <footer>My Gold AI · Prototype 0.9 · BiQuote MT5 live stream · WebSocket direct · Multi-position paper trading</footer>
+ <footer>My BTC AI · Prototype 1.0 · BiQuote MT5 live stream · WebSocket direct · Multi-position paper trading</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js'"></script>
 <script>
