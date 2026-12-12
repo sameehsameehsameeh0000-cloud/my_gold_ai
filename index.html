@@ -31,7 +31,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
    <div style="text-align:left"><div class="label">سوق البيتكوين المباشر</div><div class="signal wait" id="signal">انتظار</div><div class="label">BTCUSD · M1</div></div>
   </div>
   <div class="row" style="margin-top:14px">
-   <div class="stat"><div class="label">سعر XAU/USD الحي</div><strong id="price">$2,650.00</strong></div>
+   <div class="stat"><div class="label">سعر BTC/USD الحي</div><strong id="price">$2,650.00</strong></div>
    <div class="stat"><div class="label">الربح / الخسارة</div><strong id="pnl">$0.00</strong></div>
    <div class="stat"><div class="label">الصفقات</div><strong id="trades">0</strong></div>
   </div>
@@ -69,7 +69,7 @@ const $=id=>document.getElementById(id);
 const SYMBOL='BTCUSD';
 const API='https://biquote.io/api';
 const HUB='https://biquote.io/hubs/tick';
-let running=false,timer=null,watchdog=null,hub=null,retryTimer=null,price=null,balance=10,startBalance=10,positions=[],history=[],prices=[],candles=[],ticks=[],tickCount=0,lastCandleKey=null,lastEntryCandle=null,halt=false,lastPublish=0,marketReady=false,lastReceiptMs=0,streamActive=false,connecting=false;
+let running=false,timer=null,watchdog=null,hub=null,retryTimer=null,lastRecoveryAttemptMs=0,price=null,balance=10,startBalance=10,positions=[],history=[],prices=[],candles=[],ticks=[],tickCount=0,lastCandleKey=null,lastEntryCandle=null,halt=false,lastPublish=0,marketReady=false,lastReceiptMs=0,streamActive=false,connecting=false;
 const MAX_POSITIONS=5, STALE_SECONDS=20;
 const fmt=x=>'$'+Number(x).toFixed(2);
 function ema(arr,n){if(arr.length<n)return null;let k=2/(n+1),v=arr[arr.length-n];for(let i=arr.length-n+1;i<arr.length;i++)v=arr[i]*k+v*(1-k);return v}
@@ -146,7 +146,7 @@ $('reconnect').onclick=()=>{setFeed('جارٍ إعادة فتح بث BiQuote...'
 window.addEventListener('online',()=>{setFeed('عاد الإنترنت. جارٍ فتح بث BiQuote...',false);connectStream()});
 window.addEventListener('offline',()=>{marketReady=false;running=false;streamActive=false;setFeed('انقطع اتصال الإنترنت. التداول الافتراضي متوقف.',false);});
 $('reset').onclick=()=>{running=false;balance=10;startBalance=10;positions=[];history=[];halt=false;lastEntryCandle=null;renderHistory();update();};
-setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;$('updated').textContent='السعر متأخر '+Math.floor(age)+' ثانية · حالة اتصال الخادم منفصلة عن تحديث السعر.';}}},1000);
+setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;$('updated').textContent='السعر متأخر '+Math.floor(age)+' ثانية · حالة اتصال الخادم منفصلة عن تحديث السعر.';if(streamActive){setFeed('اتصال الخادم قائم لكن تحديثات BTCUSD متأخرة · جارٍ إعادة الاشتراك',false);if(age>30&&hub&&hub.state===signalR.HubConnectionState.Connected&&Date.now()-lastRecoveryAttemptMs>60000){lastRecoveryAttemptMs=Date.now();hub.invoke('Subscribe',[SYMBOL]).then(()=>setFeed('تم تجديد الاشتراك · ننتظر تحديث البيتكوين',true)).catch(e=>{setFeed('فشل تجديد الاشتراك: '+(e.message||String(e)),false);streamActive=false;hub.stop().catch(()=>{});hub=null;connecting=false;scheduleReconnect();});}}}}},1000);
 })();
 </script>
 </body></html>
