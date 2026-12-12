@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<title>My Gold AI | محاكي تداول الذهب</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1b2940;--line:#263650;--txt:#eef4ff;--muted:#9db0ca;--gold:#f5c451;--green:#37d69a;--red:#ff6d7a;--blue:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 16px}.brand{font-weight:800;font-size:21px;letter-spacing:.4px}.brand span{color:var(--gold)}.pill{font-size:12px;border:1px solid #80662b;color:var(--gold);border-radius:30px;padding:5px 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 8px 25px #0002}
+.label{color:var(--muted);font-size:12px}.balance{font-size:32px;font-weight:800;margin:5px 0}.row{display:flex;gap:10px}.stat{flex:1;background:var(--panel2);padding:12px;border-radius:13px;min-width:0}.stat strong{display:block;font-size:18px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+button{border:0;border-radius:13px;padding:13px 16px;font-weight:750;font-size:15px;cursor:pointer}
+.primary{background:var(--gold);color:#201807;flex:1}.secondary{background:#263650;color:var(--txt);flex:1}.danger{background:#512733;color:#ffdce0;flex:1}
+.actions{display:flex;gap:9px;margin-top:12px}.status{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#718096}.dot.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+canvas{width:100%;height:210px;display:block;background:#0d1727;border-radius:12px;margin-top:10px}
+h2{font-size:16px;margin:0 0 12px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:var(--panel2);border-radius:12px;padding:11px}.metric b{display:block;font-size:16px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.note{font-size:12px;line-height:1.7;color:var(--muted)}.signal{font-weight:800;font-size:18px}.signal.buy{color:var(--green)}.signal.sell{color:var(--red)}.signal.wait{color:var(--gold)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
+@media(min-width:600px){.metrics{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">MY <span>GOLD</span> AI</div><div class="pill">محاكي تجريبي فقط</div></div>
+ <div class="card">
+  <div class="row" style="align-items:center;justify-content:space-between">
+   <div><div class="label">الرصيد الافتراضي</div><div class="balance" id="balance">$10.00</div><div class="status"><i class="dot" id="dot"></i><span id="runstate">متوقف</span></div></div>
+   <div style="text-align:left"><div class="label">سوق الذهب المباشر</div><div class="signal wait" id="signal">انتظار</div><div class="label">XAUUSD · M1</div></div>
+  </div>
+  <div class="row" style="margin-top:14px">
+   <div class="stat"><div class="label">سعر XAU/USD الحي</div><strong id="price">$2,650.00</strong></div>
+   <div class="stat"><div class="label">الربح / الخسارة</div><strong id="pnl">$0.00</strong></div>
+   <div class="stat"><div class="label">الصفقات</div><strong id="trades">0</strong></div>
+  </div>
+  <div class="actions"><button class="primary" id="start">تشغيل المحاكي</button><button class="secondary" id="pause">إيقاف</button><button class="danger" id="reset">إعادة ضبط</button></div>
+ </div>
+ <div class="card"><h2>حركة الذهب الحقيقية</h2><div class="label" id="feedstatus">جارٍ الاتصال بالإنترنت ومصدر الذهب...</div><div class="label" id="updated">لم يصل تحديث بعد</div><div class="metrics" style="margin-top:9px"><div class="metric"><span class="label">آخر حركة سعر</span><b id="tickmove">--</b></div><div class="metric"><span class="label">عدد التحديثات المستلمة</span><b id="tickcount">0</b></div><div class="metric"><span class="label">عمر آخر تحديث</span><b id="tickage">--</b></div><div class="metric"><span class="label">وضع الرسم</span><b>Tick + M1</b></div></div><div class="label" style="margin-top:12px">حركة السعر مع كل تحديث يصل من المصدر</div><canvas id="tickchart" width="700" height="125"></canvas><div class="actions"><button class="secondary" id="reconnect" type="button">إعادة الاتصال الآن</button></div><canvas id="chart" width="700" height="230"></canvas></div>
+ <div class="card">
+  <h2>إعدادات الاستراتيجية</h2>
+  <div class="metrics">
+   <div class="metric"><span class="label">EMA</span><b>9 / 21</b></div>
+   <div class="metric"><span class="label">RSI</span><b>14</b></div>
+   <div class="metric"><span class="label">MACD</span><b>12 / 26 / 9</b></div>
+   <div class="metric"><span class="label">ATR</span><b>14</b></div>
+   <div class="metric"><span class="label">مخاطرة نظرية</span><b>0.5%</b></div>
+   <div class="metric"><span class="label">حد خسارة يومي افتراضي</span><b>2%</b></div>
+   <div class="metric"><span class="label">وقف الخسارة</span><b>1.5 × ATR</b></div>
+   <div class="metric"><span class="label">هدف الربح</span><b>1.5R</b></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>الصفقات المفتوحة <span class="label" id="openCount">0 / 5</span></h2>
+  <div class="label">يمكن للبوت فتح حتى 5 صفقات افتراضية متزامنة، مع وقف خسارة وهدف مستقل لكل صفقة.</div>
+  <div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>الاتجاه</th><th>الدخول</th><th>السعر الحالي</th><th>وقف الخسارة</th><th>الهدف</th><th>عائم</th></tr></thead><tbody id="openPositions"><tr><td colspan="6" class="label">لا توجد صفقات مفتوحة</td></tr></tbody></table></div>
+ </div>
+ <div class="card"><h2>سجل الصفقات التجريبية</h2>
+  <table><thead><tr><th>الاتجاه</th><th>الدخول</th><th>الخروج</th><th>النتيجة</th></tr></thead><tbody id="history"><tr><td colspan="4" class="label">لا توجد صفقات بعد</td></tr></tbody></table>
+ </div>
+ <div class="card"><h2>تنبيه مهم</h2><div class="note">هذا محاكي تعليمي يستقبل سعر XAU/USD عبر بث BiQuote SignalR من تغذية MT5، مع طلب REST احتياطي كل 5 ثوانٍ فقط عند تعذر البث. عند فتح الملف محلياً قد تمنع بعض المتصفحات التفاوض أو طلبات الشبكة؛ يُفضّل نشره عبر HTTPS (مثل GitHub Pages). سرعة وصول التحديث مرتبطة بسرعة نشر مزود البيانات وحالة السوق والإنترنت، وليست مضمونة كل جزء من الثانية. الأسعار والشموع تتكون من التحديثات الحقيقية التي تصل أثناء تشغيل الصفحة، لذلك لا تتوفر شموع تاريخية قبل فتحها. الصفقات افتراضية بالكامل ولا يتصل التطبيق بحساب تداول أو ينفذ أوامر حقيقية. قد يختلف سعر المصدر عن سعر وسيطك، وقد يتوقف التحديث أثناء إغلاق السوق أو انقطاع الإنترنت.</div></div>
+ <footer>My Gold AI · Prototype 0.9 · BiQuote MT5 live stream · WebSocket direct · Multi-position paper trading</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js'"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const SYMBOL='XAUUSD';
+const API='https://biquote.io/api';
+const HUB='https://biquote.io/hubs/tick';
+let running=false,timer=null,watchdog=null,hub=null,retryTimer=null,price=null,balance=10,startBalance=10,positions=[],history=[],prices=[],candles=[],ticks=[],tickCount=0,lastCandleKey=null,lastEntryCandle=null,halt=false,lastPublish=0,marketReady=false,lastReceiptMs=0,streamActive=false,connecting=false;
+const MAX_POSITIONS=5, STALE_SECONDS=20;
+const fmt=x=>'$'+Number(x).toFixed(2);
+function ema(arr,n){if(arr.length<n)return null;let k=2/(n+1),v=arr[arr.length-n];for(let i=arr.length-n+1;i<arr.length;i++)v=arr[i]*k+v*(1-k);return v}
+function rsi(arr,n=14){if(arr.length<n+1)return 50;let up=0,dn=0;for(let i=arr.length-n;i<arr.length;i++){let d=arr[i]-arr[i-1];if(d>0)up+=d;else dn-=d}if(dn===0)return 100;return 100-100/(1+(up/n)/(dn/n))}
+function atr(){if(candles.length<15)return 0;let s=0;for(let i=Math.max(1,candles.length-14);i<candles.length;i++){let c=candles[i],p=candles[i-1];s+=Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close))}return s/14}
+function macd(){let f=ema(prices,12),s=ema(prices,26);return f===null||s===null?0:f-s}
+function setFeed(text,ok=false){$('feedstatus').textContent=text;$('dot').className='dot '+(ok?'on':'')}
+function field(o,...names){if(!o||typeof o!=='object')return undefined;for(const name of names){if(o[name]!==undefined&&o[name]!==null)return o[name];const key=Object.keys(o).find(k=>k.toLowerCase()===name.toLowerCase());if(key&&o[key]!==undefined&&o[key]!==null)return o[key];}return undefined}
+function tickTime(t){let v=field(t,'timestamp','time','quoteTime','publishTime','serverTime','datetime','date');if(v===undefined)return Date.now()/1000;if(typeof v==='number'){return v>1e12?v/1000:v>1e10?v/1000:v;}let n=Date.parse(v);return Number.isFinite(n)?n/1000:Date.now()/1000}
+function addLivePrice(p,publish,source='BiQuote MT5 SignalR'){
+ if(!Number.isFinite(p)||p<=0||publish<lastPublish-2)return;
+ const previous=price;price=p;lastPublish=Math.max(lastPublish,publish);lastReceiptMs=Date.now();marketReady=true;tickCount++;
+ ticks.push({t:lastReceiptMs,p});if(ticks.length>180)ticks.shift();$('tickcount').textContent=String(tickCount);
+ $('tickmove').textContent=previous===null?'أول سعر':(p>previous?'▲ +':p<previous?'▼ ':'● ')+Math.abs(p-previous).toFixed(2);
+ $('tickmove').className=previous===null?'':p>previous?'green':p<previous?'red':'';
+ const key=Math.floor(publish/60)*60;
+ if(lastCandleKey!==key){candles.push({time:key,open:p,high:p,low:p,close:p});lastCandleKey=key;}
+ else{let c=candles[candles.length-1];c.high=Math.max(c.high,p);c.low=Math.min(c.low,p);c.close=p;}
+ if(candles.length>300)candles.shift();prices=candles.map(c=>c.close).slice(-150);
+ setFeed('بث حي متصل · '+source,true);$('updated').textContent='آخر تحديث: '+new Date(publish*1000).toLocaleTimeString('ar')+' · '+(streamActive?'SignalR مباشر':'اتصال احتياطي REST');
+ draw();drawTicks();managePositions();if(running&&marketReady)tradeLogic();update();
+}
+async function loadCandles(){
+ try{const r=await fetch(API+'/'+SYMBOL+'/ohlc?interval=1m&limit=300',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();const bars=(d.bars||[]).slice().sort((a,b)=>Date.parse(a.openTime)-Date.parse(b.openTime));
+  if(bars.length){candles=bars.map(b=>({time:Math.floor(Date.parse(b.openTime)/1000),open:+b.open,high:+b.high,low:+b.low,close:+b.close}));lastCandleKey=candles[candles.length-1].time;prices=candles.map(c=>c.close).slice(-150);draw();}
+ }catch(e){setFeed('تعذر تحميل الشموع السابقة، ننتظر البث الحي',false);}
+}
+function handleTick(raw,allowMissingSymbol=false,source='BiQuote'){
+ const t=raw&&(raw.data||raw.quote||raw.tick||raw);
+ if(!t||typeof t!=='object')return;
+ const symbol=field(t,'symbol','instrument','ticker','name');
+ if(symbol&&String(symbol).toUpperCase()!==SYMBOL)return;
+ if(!symbol&&!allowMissingSymbol)return;
+ const bid=Number(field(t,'bid')),ask=Number(field(t,'ask')),mid=Number(field(t,'mid','price','last','lastPrice'));
+ const p=Number.isFinite(mid)&&mid>0?mid:(Number.isFinite(bid)&&bid>0&&Number.isFinite(ask)&&ask>0?(bid+ask)/2:NaN);
+ if(!Number.isFinite(p)||p<=0)return;
+ const ts=tickTime(t),rawAge=field(t,'quoteAgeSeconds','ageSeconds','age');
+ const age=rawAge!==undefined?Number(rawAge):Math.max(0,Date.now()/1000-ts);
+ const stale=field(t,'stale','isStale');
+ if(stale===true||stale===1||(Number.isFinite(age)&&age>STALE_SECONDS)){
+  marketReady=false;setFeed('وصلت بيانات قديمة من المصدر · التداول متوقف',false);return;
+ }
+ addLivePrice(p,ts,source);
+}
+async function connectStream(){
+ if(connecting||streamActive)return;if(!navigator.onLine){setFeed('لا يوجد اتصال بالإنترنت',false);return;}
+ if(!window.signalR){setFeed('تعذر تحميل مكتبة SignalR · استخدام السعر الاحتياطي',false);startFallback();return;}
+ connecting=true;setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);
+ try{
+  hub=new signalR.HubConnectionBuilder().withUrl(HUB,{transport:signalR.HttpTransportType.WebSockets,skipNegotiation:true}).withAutomaticReconnect([0,2000,5000,10000,20000]).build();hub.on('ReceiveTick',handleTick);
+  hub.onreconnected(async()=>{streamActive=true;await hub.invoke('Subscribe',[SYMBOL]);await loadCandles();setFeed('بث BiQuote MT5 عاد بعد إعادة الاتصال',true);});
+  hub.onclose(()=>{streamActive=false;connecting=false;setFeed('انقطع البث · محاولة إعادة الاتصال تلقائياً',false);scheduleReconnect();});
+  await hub.start();await hub.invoke('Subscribe',[SYMBOL]);streamActive=true;connecting=false;clearInterval(timer);timer=null;setFeed('بث BiQuote MT5 مباشر · XAUUSD',true);await loadCandles();
+  try{const r=await fetch(API+'/'+SYMBOL,{cache:'no-store'});if(r.ok)handleTick(await r.json(),true,'BiQuote REST');}catch(e){}
+ }catch(e){connecting=false;streamActive=false;setFeed('تعذر فتح بث SignalR: '+(e.message||String(e))+' · تجربة السعر الاحتياطي',false);startFallback();scheduleReconnect();}
+}
+function scheduleReconnect(){if(retryTimer)return;retryTimer=setTimeout(()=>{retryTimer=null;connectStream();},5000)}
+function startFallback(){if(timer)return;fetchPrice();timer=setInterval(fetchPrice,5000)}
+async function fetchPrice(){if(!navigator.onLine)return;try{const r=await fetch(API+'/'+SYMBOL,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.json();if(!streamActive)handleTick(t,true,'BiQuote REST');}catch(e){if(!streamActive){marketReady=false;setFeed('تعذر الوصول إلى BiQuote · '+(e.message||'خطأ اتصال'),false);}}}
+function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263650';for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}let a=candles.slice(-55);if(!a.length){ctx.fillStyle='#9db0ca';ctx.fillText('بانتظار أول تحديث حقيقي...',220,115);return}let min=Math.min(...a.map(x=>x.low)),max=Math.max(...a.map(x=>x.high)),range=max-min||Math.max(price*.0001,.01),pad=12;const y=v=>h-pad-(v-min)/range*(h-2*pad),step=w/a.length,cw=Math.max(3,step*.58);a.forEach((b,i)=>{let x=i*step+step/2,up=b.close>=b.open;ctx.strokeStyle=up?'#37d69a':'#ff6d7a';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,y(b.high));ctx.lineTo(x,y(b.low));ctx.stroke();let top=y(Math.max(b.open,b.close)),bottom=y(Math.min(b.open,b.close));ctx.fillRect(x-cw/2,top,cw,Math.max(1,bottom-top));});ctx.fillStyle='#9db0ca';ctx.font='12px sans-serif';ctx.fillText('$'+max.toFixed(2),8,14);ctx.fillText('$'+min.toFixed(2),8,h-5)}
+function drawTicks(){const c=$('tickchart');if(!c)return;const ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#263650';ctx.lineWidth=1;for(let i=1;i<4;i++){let y=i*h/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}const a=ticks.slice(-100);if(a.length<2){ctx.fillStyle='#9db0ca';ctx.font='13px sans-serif';ctx.fillText('بانتظار تحديثات السعر المتتابعة...',12,65);return}const vals=a.map(x=>x.p),min=Math.min(...vals),max=Math.max(...vals),range=max-min||Math.max(Math.abs(max)*0.00001,.01),pad=10;const y=v=>h-pad-(v-min)/range*(h-2*pad);ctx.beginPath();ctx.strokeStyle='#f5c451';ctx.lineWidth=2; a.forEach((q,i)=>{const x=i*(w/(a.length-1));if(i===0)ctx.moveTo(x,y(q.p));else ctx.lineTo(x,y(q.p));});ctx.stroke();ctx.fillStyle='#9db0ca';ctx.font='11px sans-serif';ctx.fillText('$'+max.toFixed(2),8,12);ctx.fillText('$'+min.toFixed(2),8,h-3)}
+function update(){let pnl=balance-startBalance;let floating=positions.reduce((sum,pos)=>sum+(pos.type==='BUY'?price-pos.entry:pos.entry-price)*pos.units,0);$('balance').textContent=fmt(balance);$('pnl').textContent=(pnl+floating>=0?'+':'')+fmt(pnl+floating);$('pnl').className=pnl+floating>=0?'green':'red';$('price').textContent=price===null?'--':fmt(price);$('trades').textContent=history.length+positions.length;$('runstate').textContent=running?'تداول افتراضي آلي':'متوقف';$('openCount').textContent=positions.length+' / '+MAX_POSITIONS;$('openPositions').innerHTML=positions.length?positions.map((pos,i)=>{let fl=(pos.type==='BUY'?price-pos.entry:pos.entry-price)*pos.units;return `<tr><td class="${pos.type==='BUY'?'green':'red'}">${pos.type==='BUY'?'شراء':'بيع'} #${i+1}</td><td>${fmt(pos.entry)}</td><td>${fmt(price)}</td><td>${fmt(pos.sl)}</td><td>${fmt(pos.tp)}</td><td class="${fl>=0?'green':'red'}">${fl>=0?'+':''}${fmt(fl)}</td></tr>`}).join(''):'<tr><td colspan="6" class="label">لا توجد صفقات مفتوحة</td></tr>';}
+function closePosition(index,exit,reason){let pos=positions[index];if(!pos)return;let raw=(pos.type==='BUY'?exit-pos.entry:pos.entry-exit)*pos.units;balance+=raw;history.unshift({type:pos.type,entry:pos.entry,exit,pnl:raw,reason});history=history.slice(0,30);positions.splice(index,1);renderHistory()}
+function managePositions(){if(price===null)return;for(let i=positions.length-1;i>=0;i--){let p=positions[i];if((p.type==='BUY'&&price<=p.sl)||(p.type==='SELL'&&price>=p.sl))closePosition(i,price,'SL');else if((p.type==='BUY'&&price>=p.tp)||(p.type==='SELL'&&price<=p.tp))closePosition(i,price,'TP')}if(balance<=startBalance*.98){halt=true;running=false;setFeed('توقف تلقائي: تم بلوغ حد الخسارة الافتراضي',false)}}
+function renderHistory(){$('history').innerHTML=history.length?history.map(t=>`<tr><td class="${t.type==='BUY'?'green':'red'}">${t.type==='BUY'?'شراء':'بيع'}</td><td>${fmt(t.entry)}</td><td>${fmt(t.exit)}</td><td class="${t.pnl>=0?'green':'red'}">${t.pnl>=0?'+':''}${fmt(t.pnl)}</td></tr>`).join(''):'<tr><td colspan="4" class="label">لا توجد صفقات بعد</td></tr>'}
+function tradeLogic(){if(!marketReady||price===null||halt)return;let a=atr(),e20=ema(prices,9),e50=ema(prices,21),r=rsi(prices),m=macd(),sig='انتظار',cls='wait';if(e20&&e50&&e20>e50&&r>52&&m>0){sig='شراء';cls='buy'}else if(e20&&e50&&e20<e50&&r<48&&m<0){sig='بيع';cls='sell'}$('signal').textContent=sig;$('signal').className='signal '+cls;
+ // Add one independent position per new 1-minute candle while the same directional signal remains valid.
+ const candleKey=Math.floor(lastPublish/60);if(positions.length<MAX_POSITIONS&&candles.length>=27&&a>0&&sig!=='انتظار'&&lastEntryCandle!==candleKey){let riskMoney=balance*.005,dist=a*1.5,units=Math.min(.08,riskMoney/dist);if(units>.0001){let buy=sig==='شراء';positions.push({type:buy?'BUY':'SELL',entry:price,sl:price+(buy?-dist:dist),tp:price+(buy?dist*1.5:-dist*1.5),units,openedAt:lastPublish});lastEntryCandle=candleKey;}}
+ update()}
+$('start').onclick=()=>{if(running)return;if(!marketReady){setFeed('لا يمكن التشغيل قبل وصول سعر ذهب حقيقي',false);return}running=true;update();tradeLogic()};
+$('pause').onclick=()=>{running=false;update()};
+$('reconnect').onclick=()=>{setFeed('جارٍ إعادة فتح بث BiQuote...',false);if(hub)hub.stop().catch(()=>{});streamActive=false;connecting=false;clearInterval(timer);timer=null;connectStream()};
+window.addEventListener('online',()=>{setFeed('عاد الإنترنت. جارٍ فتح بث BiQuote...',false);connectStream()});
+window.addEventListener('offline',()=>{marketReady=false;running=false;streamActive=false;setFeed('انقطع اتصال الإنترنت. التداول الافتراضي متوقف.',false);});
+$('reset').onclick=()=>{running=false;balance=10;startBalance=10;positions=[];history=[];halt=false;lastEntryCandle=null;renderHistory();update();};
+setFeed('جارٍ الاتصال ببث BiQuote MT5...',false);update();drawTicks();connectStream();watchdog=setInterval(()=>{if(lastReceiptMs){const age=Math.max(0,(Date.now()-lastReceiptMs)/1000);$('tickage').textContent=Math.floor(age)+' ثانية';if(age>STALE_SECONDS){marketReady=false;running=false;setFeed('تحديث السعر متوقف أو قديم · التداول متوقف للحماية',false);$('updated').textContent='آخر تحديث منذ '+Math.floor(age)+' ثانية. ننتظر بثاً جديداً.';}}},1000);
+})();
+</script>
+</body></html>
