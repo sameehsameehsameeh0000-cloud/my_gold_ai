@@ -28,7 +28,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
  <div class="card">
   <div class="row" style="align-items:center;justify-content:space-between">
    <div><div class="label">الرصيد الافتراضي</div><div class="balance" id="balance">$10.00</div><div class="status"><i class="dot" id="dot"></i><span id="runstate">متوقف</span></div></div>
-   <div style="text-align:left"><div class="label">سوق الذهب المباشر</div><div class="signal wait" id="signal">انتظار</div><div class="label">XAUUSD · M1</div></div>
+   <div style="text-align:left"><div class="label">سوق الذهب المباشر</div><div class="signal wait" id="signal">انتظار</div><div class="label">BTCUSD · M1</div></div>
   </div>
   <div class="row" style="margin-top:14px">
    <div class="stat"><div class="label">سعر XAU/USD الحي</div><strong id="price">$2,650.00</strong></div>
@@ -59,14 +59,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
  <div class="card"><h2>سجل الصفقات التجريبية</h2>
   <table><thead><tr><th>الاتجاه</th><th>الدخول</th><th>الخروج</th><th>النتيجة</th></tr></thead><tbody id="history"><tr><td colspan="4" class="label">لا توجد صفقات بعد</td></tr></tbody></table>
  </div>
- <div class="card"><h2>تنبيه مهم</h2><div class="note">هذا محاكي تعليمي يستقبل سعر XAU/USD عبر بث BiQuote SignalR من تغذية MT5، مع طلب REST احتياطي كل 5 ثوانٍ فقط عند تعذر البث. عند فتح الملف محلياً قد تمنع بعض المتصفحات التفاوض أو طلبات الشبكة؛ يُفضّل نشره عبر HTTPS (مثل GitHub Pages). سرعة وصول التحديث مرتبطة بسرعة نشر مزود البيانات وحالة السوق والإنترنت، وليست مضمونة كل جزء من الثانية. الأسعار والشموع تتكون من التحديثات الحقيقية التي تصل أثناء تشغيل الصفحة، لذلك لا تتوفر شموع تاريخية قبل فتحها. الصفقات افتراضية بالكامل ولا يتصل التطبيق بحساب تداول أو ينفذ أوامر حقيقية. قد يختلف سعر المصدر عن سعر وسيطك، وقد يتوقف التحديث أثناء إغلاق السوق أو انقطاع الإنترنت.</div></div>
+ <div class="card"><h2>تنبيه مهم</h2><div class="note">هذا محاكي تعليمي يستقبل سعر BTC/USD عبر بث BiQuote SignalR من تغذية MT5، مع طلب REST احتياطي كل 5 ثوانٍ فقط عند تعذر البث. عند فتح الملف محلياً قد تمنع بعض المتصفحات التفاوض أو طلبات الشبكة؛ يُفضّل نشره عبر HTTPS (مثل GitHub Pages). سرعة وصول التحديث مرتبطة بسرعة نشر مزود البيانات وحالة السوق والإنترنت، وليست مضمونة كل جزء من الثانية. الأسعار والشموع تتكون من التحديثات الحقيقية التي تصل أثناء تشغيل الصفحة، لذلك لا تتوفر شموع تاريخية قبل فتحها. الصفقات افتراضية بالكامل ولا يتصل التطبيق بحساب تداول أو ينفذ أوامر حقيقية. قد يختلف سعر المصدر عن سعر وسيطك، وقد يتوقف التحديث أثناء إغلاق السوق أو انقطاع الإنترنت.</div></div>
  <footer>My Gold AI · Prototype 0.9 · BiQuote MT5 live stream · WebSocket direct · Multi-position paper trading</footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js'"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const SYMBOL='XAUUSD';
+const SYMBOL='BTCUSD';
 const API='https://biquote.io/api';
 const HUB='https://biquote.io/hubs/tick';
 let running=false,timer=null,watchdog=null,hub=null,retryTimer=null,price=null,balance=10,startBalance=10,positions=[],history=[],prices=[],candles=[],ticks=[],tickCount=0,lastCandleKey=null,lastEntryCandle=null,halt=false,lastPublish=0,marketReady=false,lastReceiptMs=0,streamActive=false,connecting=false;
